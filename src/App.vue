@@ -1,26 +1,41 @@
 <template>
-  <img alt="Vue logo" src="./assets/logo.png">
-  <HelloWorld msg="Welcome to Your Vue.js App"/>
+  <router-view />
 </template>
 
-<script>
-import HelloWorld from './components/HelloWorld.vue'
+<script setup>
+import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 
-export default {
-  name: 'App',
-  components: {
-    HelloWorld
+const router = useRouter()
+
+// 全局登录态校验（也可移到路由文件的全局守卫）
+onMounted(() => {
+  // 从 localStorage 获取 Token（根据你的实际存储方式调整）
+  const token = localStorage.getItem('user_token')
+  // 获取当前路由名称/路径，判断是否需要强制登录
+  const currentRoute = router.currentRoute.value
+  // 白名单：无需登录即可访问的页面（仅登录页）
+  const whiteList = ['login']
+  
+  // 非登录页 + 无Token → 强制跳登录页
+  if (!whiteList.includes(currentRoute.name) && !token) {
+    router.push('/login')
   }
-}
+})
 </script>
 
 <style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
 #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-  margin-top: 60px;
+  height: 100%;
 }
 </style>
